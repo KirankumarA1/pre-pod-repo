@@ -1,0 +1,19 @@
+variable "location" {
+  type    = string
+  default = "South India"
+}
+variable "address_space" {
+  default = "10.0.0.0/16"
+}
+variable "subnet_address" {
+  default = "10.0.1.0/24"
+}
+variable "vm_size" {
+  default = "vm_size"
+}
+variable "admin_name" {
+  default = "adminuser"
+}
+variable "admin_password" {
+  default = "Koratagere*123"
+}

@@ -1,0 +1,66 @@
+
+trigger:
+- master
+
+pool:
+  vmImage: 'windows-latest'
+
+stages:
+- stage: Build
+  displayName: Build Stage
+
+  jobs:
+  - job: Terraform_Build
+    displayName: Terraform Build
+
+    steps:
+
+    # 1. Install Terraform
+    - task: TerraformInstaller@1
+      displayName: Install Terraform
+      inputs:
+        terraformVersion: 'latest'
+    - task: TerraformTask@5
+      inputs:
+        provider: 'azurerm'
+        command: 'init'
+        backendServiceArm: 'renu-azure-connection'
+        backendAzureRmOverrideSubscriptionID: '0b005ebc-8569-4c12-9d17-4774bb6f7012'
+        backendAzureRmResourceGroupName: 'demo_rg'
+        backendAzureRmStorageAccountName: 'stdemo1213'
+        backendAzureRmContainerName: 'renucontainer'
+        backendAzureRmKey: 'terraform.tfstate'
+    - task: TerraformTask@5
+      inputs:
+        provider: 'azurerm'
+        command: 'validate'
+
+    - task: TerraformTask@5
+      inputs:
+        provider: 'azurerm'
+        command: 'plan'
+        environmentServiceNameAzureRM: 'renu-azure-connection'
+        environmentAzureRmOverrideSubscriptionID: '0b005ebc-8569-4c12-9d17-4774bb6f7012'
+    - task: TerraformTask@5
+      inputs:
+        provider: 'azurerm'
+        command: 'apply'
+        environmentServiceNameAzureRM: 'renu-azure-connection'
+        environmentAzureRmOverrideSubscriptionID: '0b005ebc-8569-4c12-9d17-4774bb6f7012'
+    
+    # 5. Copy Terraform Files
+    - task: CopyFiles@2
+      displayName: Copy Terraform Files
+      inputs:
+        SourceFolder: '$(System.DefaultWorkingDirectory)/terraform'
+        Contents: |
+          **/*
+        TargetFolder: '$(Build.ArtifactStagingDirectory)'
+
+    # 6. Publish Build Artifacts
+    - task: PublishBuildArtifacts@1
+      displayName: Publish Terraform Artifact
+      inputs:
+        PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+        ArtifactName: 'terraform-drop'
+        publishLocation: 'Container'

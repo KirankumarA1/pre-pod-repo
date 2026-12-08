@@ -1,0 +1,7 @@
+terraform.exe
+*.exe
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
