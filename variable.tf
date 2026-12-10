@@ -20,3 +20,7 @@ variable "admin_password" {
   type        = string
   sensitive   = true
 }
+<<<<<<< HEAD
+=======
+
+>>>>>>> c2da014 (Azure Terraform two Windows VMs)
