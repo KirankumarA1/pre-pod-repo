@@ -23,7 +23,7 @@ resource "azurerm_subnet" "subnet1" {
 
 # NAT Gateway Public IP
 resource "azurerm_public_ip" "nat_ip" {
-  name                = local.Nat_ip_name
+  name = local.nat_ip_name
   location            = azurerm_resource_group.rg.location
   resource_group_name = azurerm_resource_group.rg.name
   allocation_method   = "Static"
