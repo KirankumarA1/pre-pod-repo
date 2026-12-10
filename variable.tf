@@ -19,4 +19,3 @@ variable "admin_password" {
   description = "Windows VM administrator password"
  default = "Koratagere*123"
 }
-
