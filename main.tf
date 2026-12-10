@@ -1,3 +1,4 @@
+
 # Resource Group
 resource "azurerm_resource_group" "rg" {
   name     = local.rg_name
@@ -25,27 +26,25 @@ resource "azurerm_public_ip" "nat_ip" {
   name                = local.Nat_ip_name
   location            = azurerm_resource_group.rg.location
   resource_group_name = azurerm_resource_group.rg.name
-
-  allocation_method = "Static"
-  sku               = "Standard"
+  allocation_method   = "Static"
+  sku                 = "Standard"
 }
 
 # NAT Gateway
 resource "azurerm_nat_gateway" "nat" {
-  name                = local.Nat_ip_name
+  name                = local.nat_name
   location            = azurerm_resource_group.rg.location
   resource_group_name = azurerm_resource_group.rg.name
-
-  sku_name = "Standard"
+  sku_name            = "Standard"
 }
 
-# Associate Public IP to NAT Gateway
+# Associate Public IP with NAT Gateway
 resource "azurerm_nat_gateway_public_ip_association" "nat_assoc" {
   nat_gateway_id       = azurerm_nat_gateway.nat.id
   public_ip_address_id = azurerm_public_ip.nat_ip.id
 }
 
-# Associate NAT Gateway to Subnet
+# Associate NAT Gateway with Subnet
 resource "azurerm_subnet_nat_gateway_association" "subnet_nat" {
   subnet_id      = azurerm_subnet.subnet1.id
   nat_gateway_id = azurerm_nat_gateway.nat.id
@@ -58,7 +57,7 @@ resource "azurerm_network_security_group" "nsg" {
   resource_group_name = azurerm_resource_group.rg.name
 
   security_rule {
-    name                       = "AllowHTTP"
+    name                       = "Allow-HTTP"
     priority                   = 100
     direction                  = "Inbound"
     access                     = "Allow"
@@ -68,9 +67,21 @@ resource "azurerm_network_security_group" "nsg" {
     source_address_prefix      = "*"
     destination_address_prefix = "*"
   }
+
+  security_rule {
+    name                       = "Allow-RDP"
+    priority                   = 110
+    direction                  = "Inbound"
+    access                     = "Allow"
+    protocol                   = "Tcp"
+    source_port_range          = "*"
+    destination_port_range     = "3389"
+    source_address_prefix      = "YOUR_PUBLIC_IP/32"
+    destination_address_prefix = "*"
+  }
 }
 
-# Associate NSG to Subnet
+# Associate NSG with Subnet
 resource "azurerm_subnet_network_security_group_association" "nsg_assoc" {
   subnet_id                 = azurerm_subnet.subnet1.id
   network_security_group_id = azurerm_network_security_group.nsg.id
@@ -83,30 +94,34 @@ resource "azurerm_route_table" "rt" {
   resource_group_name = azurerm_resource_group.rg.name
 
   route {
-    name           = "internet-route"
+    name           = "default-route"
     address_prefix = "0.0.0.0/0"
     next_hop_type  = "Internet"
   }
 }
 
-# Associate Route Table to Subnet
+# Associate Route Table with Subnet
 resource "azurerm_subnet_route_table_association" "rt_assoc" {
   subnet_id      = azurerm_subnet.subnet1.id
   route_table_id = azurerm_route_table.rt.id
 }
-# Windows VM Public IP
+
+# Two VM Public IPs
 resource "azurerm_public_ip" "vm_ip" {
-  name                = local.vm_ip_name
+  count = 2
+
+  name                = "${local.vm_ip_name}-${count.index + 1}"
   location            = azurerm_resource_group.rg.location
   resource_group_name = azurerm_resource_group.rg.name
-
-  allocation_method = "Static"
-  sku               = "Standard"
+  allocation_method   = "Static"
+  sku                 = "Standard"
 }
 
-# Windows VM Network Interface
+# Two Network Interfaces
 resource "azurerm_network_interface" "nic" {
-  name                = local.nic_name
+  count = 2
+
+  name                = "${local.nic_name}-${count.index + 1}"
   location            = azurerm_resource_group.rg.location
   resource_group_name = azurerm_resource_group.rg.name
 
@@ -114,18 +129,16 @@ resource "azurerm_network_interface" "nic" {
     name                          = "internal"
     subnet_id                     = azurerm_subnet.subnet1.id
     private_ip_address_allocation = "Dynamic"
-    public_ip_address_id          = azurerm_public_ip.vm_ip.id
+    public_ip_address_id          = azurerm_public_ip.vm_ip[count.index].id
   }
 }
 
-
-# Windows Virtual Machines
+# Two Windows Virtual Machines
 resource "azurerm_windows_virtual_machine" "vm" {
   count = 2
 
   name                = "${local.vm_name}-${count.index + 1}"
   computer_name       = "demo1win${count.index + 1}"
-
   resource_group_name = azurerm_resource_group.rg.name
   location            = azurerm_resource_group.rg.location
 
@@ -142,6 +155,7 @@ resource "azurerm_windows_virtual_machine" "vm" {
     caching              = "ReadWrite"
     storage_account_type = "Standard_LRS"
   }
+
   source_image_reference {
     publisher = "MicrosoftWindowsServer"
     offer     = "WindowsServer"
