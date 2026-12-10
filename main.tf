@@ -120,8 +120,9 @@ resource "azurerm_network_interface" "nic" {
 
 # Windows Virtual Machine
 resource "azurerm_windows_virtual_machine" "vm" {
-  name                = local.vm_name
-  computer_name       = "demo1winvm"
+  count = 2
+  name                = "$(local.vm_name).$(count.index +1)"
+  computer_name       = "demo1winvm $(count .index +1)"
   resource_group_name = azurerm_resource_group.rg.name
   location            = azurerm_resource_group.rg.location
 
@@ -134,7 +135,7 @@ resource "azurerm_windows_virtual_machine" "vm" {
   ]
 
   os_disk {
-    name                 = local.os_disk_name
+    name                 = "$(local.os_disk_name).$(count.index +1)"
     caching              = "ReadWrite"
     storage_account_type = "Standard_LRS"
   }
