@@ -16,5 +16,7 @@ variable "admin_name" {
   default = "adminuser"
 }
 variable "admin_password" {
-  default = "Koratagere*123"
+  description = "Windows VM administrator password"
+  type        = string
+  sensitive   = true
 }
