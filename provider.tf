@@ -13,8 +13,8 @@ provider "azurerm" {
 terraform {
   backend "azurerm" {
     resource_group_name  = "devops_rg"
-    storage_account_name = "renuterraformstate2026"
-    container_name       = "terraform-state"
+    storage_account_name = "stdemo1213"
+    container_name       = "renucontainer"
     key                  = "terraform.tfstate"
   }
 }
