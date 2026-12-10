@@ -10,7 +10,7 @@ variable "subnet_address" {
 }
 variable "vm_size" {
   description = "Windows VM size"
-  default     = "Standard_D2s_v3"
+  default     = "Standard_D2s_v5"
 }
 variable "admin_name" {
   default = "adminuser"
