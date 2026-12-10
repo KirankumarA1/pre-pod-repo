@@ -121,8 +121,8 @@ resource "azurerm_network_interface" "nic" {
 # Windows Virtual Machine
 resource "azurerm_windows_virtual_machine" "vm" {
   count = 2
-  name                = "$(local.vm_name).$(count.index +1)"
-  computer_name       = "demo1winvm $(count .index +1)"
+  name                = "$(local.vm_name)-$(count.index +1)"
+  computer_name       = "demo1winvm $(count.index +1)"
   resource_group_name = azurerm_resource_group.rg.name
   location            = azurerm_resource_group.rg.location
 
