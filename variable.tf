@@ -9,7 +9,7 @@ variable "subnet_address" {
   default = "10.0.1.0/24"
 }
 variable "vm_size" {
-  default = "vm_size"
+  default = "Standard_B2s"
 }
 variable "admin_name" {
   default = "adminuser"
