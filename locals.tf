@@ -1,5 +1,5 @@
 locals {
-  rg_name          = "demo1-demo-rg"
+  rg_name          = "devops_rg"
   vnet_name        = "demo1-demo-vnet"
   subnet_name      = "demo1-demo-subnet1"
   Nat_ip_name      = "demo1-demo-nat-ip"
