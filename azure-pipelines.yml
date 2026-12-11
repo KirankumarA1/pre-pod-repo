@@ -26,9 +26,9 @@ stages:
         command: 'init'
         backendServiceArm: 'renu-azure-connection'
         backendAzureRmOverrideSubscriptionID: '0b005ebc-8569-4c12-9d17-4774bb6f7012'
-        backendAzureRmResourceGroupName: 'devops_rg'
-        backendAzureRmStorageAccountName: 'stdemo1213'
-        backendAzureRmContainerName: 'renucontainer'
+        backendAzureRmResourceGroupName: 'devops_rg1'
+        backendAzureRmStorageAccountName: 'kiranst121'
+        backendAzureRmContainerName: 'renucontainer01'
         backendAzureRmKey: 'terraform.tfstate'
     - task: TerraformTask@5
       inputs:
