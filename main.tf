@@ -8,7 +8,7 @@ resource "azurerm_resource_group" "rg" {
 # Virtual Network
 resource "azurerm_virtual_network" "vnet" {
   name                = local.vnet_name
-  location            = azurerm_resource_group.rg.location
+  location            = var.location
   resource_group_name = azurerm_resource_group.rg.name
   address_space       = [var.address_space]
 }
@@ -33,7 +33,7 @@ resource "azurerm_public_ip" "nat_ip" {
 # NAT Gateway
 resource "azurerm_nat_gateway" "nat" {
   name                = local.nat_name
-  location            = azurerm_resource_group.rg.location
+  location            = var.location
   resource_group_name = azurerm_resource_group.rg.name
   sku_name            = "Standard"
 }
@@ -53,7 +53,7 @@ resource "azurerm_subnet_nat_gateway_association" "subnet_nat" {
 # Network Security Group
 resource "azurerm_network_security_group" "nsg" {
   name                = local.nsg_name
-  location            = azurerm_resource_group.rg.location
+  location            = var.location
   resource_group_name = azurerm_resource_group.rg.name
 
   security_rule {
@@ -90,7 +90,7 @@ resource "azurerm_subnet_network_security_group_association" "nsg_assoc" {
 # Route Table
 resource "azurerm_route_table" "rt" {
   name                = local.route_table_name
-  location            = azurerm_resource_group.rg.location
+  location            = var.location
   resource_group_name = azurerm_resource_group.rg.name
 
   route {
@@ -111,7 +111,7 @@ resource "azurerm_public_ip" "vm_ip" {
   count = 2
 
   name                = "${local.vm_ip_name}-${count.index + 1}"
-  location            = azurerm_resource_group.rg.location
+  location            = var.location
   resource_group_name = azurerm_resource_group.rg.name
   allocation_method   = "Static"
   sku                 = "Standard"
@@ -122,7 +122,7 @@ resource "azurerm_network_interface" "nic" {
   count = 2
 
   name                = "${local.nic_name}-${count.index + 1}"
-  location            = azurerm_resource_group.rg.location
+  location            = var.location
   resource_group_name = azurerm_resource_group.rg.name
 
   ip_configuration {
@@ -132,7 +132,17 @@ resource "azurerm_network_interface" "nic" {
     public_ip_address_id          = azurerm_public_ip.vm_ip[count.index].id
   }
 }
+# Availibility set for the vms
+resource "azurerm_availability_set" "avset"{
+  resource_group_name = azurerm_resource_group.rg.name
+  name = local.avset_name
+  location = var.location
 
+  platform_fault_domain_count = 2
+  platform_update_domain_count = 2
+
+   managed = true
+}
 # Two Windows Virtual Machines
 resource "azurerm_windows_virtual_machine" "vm" {
   count = 2
@@ -149,6 +159,7 @@ resource "azurerm_windows_virtual_machine" "vm" {
   network_interface_ids = [
     azurerm_network_interface.nic[count.index].id
   ]
+  availability_set_id = azurerm_availability_set.avset.id
 
   os_disk {
     name                 = "${local.os_disk_name}-${count.index + 1}"

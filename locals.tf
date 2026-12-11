@@ -10,4 +10,5 @@ locals {
   vm_ip_name       = "demo1-demo-vm-ip"
   nic_name         = "demo1-demo-nic"
   os_disk_name     = "demo1-demo-os-disk"
+  avset_name       = "demo1-demo-avset"
 }
