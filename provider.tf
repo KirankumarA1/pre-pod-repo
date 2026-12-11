@@ -16,5 +16,8 @@ terraform {
     storage_account_name = "stdemo1213"
     container_name       = "renucontainer"
     key                  = "terraform.tfstate"
+
+    use_cli          = true
+    use_azuread_auth = true
   }
 }
