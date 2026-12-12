@@ -79,6 +79,18 @@ resource "azurerm_network_security_group" "nsg" {
     source_address_prefix      = "*"
     destination_address_prefix = "*"
   }
+
+  security_rule {
+    name                       = "Azure_Loadbalncer_"
+    direction                  = "Inbound"
+    priority                   = 120
+    access                     = "Allow"
+    protocol                   = "*"
+    source_port_range          = "*"
+    destination_port_range     = "80"
+    source_address_prefix      = "*"
+    destination_address_prefix = "*"
+  }
 }
 
 # Associate NSG with Subnet
@@ -173,4 +185,84 @@ resource "azurerm_windows_virtual_machine" "vm" {
     sku       = "2022-datacenter-azure-edition"
     version   = "latest"
   }
+}
+# install IIS server on the vm
+resource "azurerm_virtual_machine_extension" "iis" {
+  name  = local.iis_name
+  virtual_machine_id = azurerm_windows_virtual_machine.vm[0].id
+  publisher = "Microsoft.compute"
+  type                 = "CustomScriptExtension"
+  type_handler_version = "1.10"
+
+  settings = <<SETTINGS
+    {
+      "commandToExecute": "powershell -ExecutionPolicy Unrestricted -Command \"Install-WindowsFeature -Name Web-Server -IncludeManagementTools\""
+    }
+  SETTINGS
+}
+# Load Balancer Public IP
+resource "azurerm_public_ip" "lb_ip" {
+  name                = local.LB_ip_name
+  location            = var.location
+  resource_group_name = azurerm_resource_group.rg.name
+  allocation_method   = "Static"
+  sku                 = "Standard"
+}
+
+# Azure Load Balancer
+resource "azurerm_lb" "lb" {
+  name                = local.LB_name
+  location            = var.location
+  resource_group_name = azurerm_resource_group.rg.name
+  sku                 = "Standard"
+
+  frontend_ip_configuration {
+    name                 = "frontend-ip"
+    public_ip_address_id = azurerm_public_ip.lb_ip.id
+  }
+}
+
+# Backend Pool
+resource "azurerm_lb_backend_address_pool" "backend" {
+  name            = local.LB_BP_name
+  loadbalancer_id = azurerm_lb.lb.id
+}
+
+# Add Both VM NICs to Backend Pool
+resource "azurerm_network_interface_backend_address_pool_association" "backend_assoc" {
+  count = 2
+
+  network_interface_id    = azurerm_network_interface.nic[count.index].id
+  ip_configuration_name   = "internal"
+  backend_address_pool_id = azurerm_lb_backend_address_pool.backend.id
+}
+
+# Health Probe
+resource "azurerm_lb_probe" "probe" {
+  name            = local.LB_HP_name
+  loadbalancer_id = azurerm_lb.lb.id
+  protocol        = "Tcp"
+  port            = 80
+}
+
+# Load Balancer Rule
+resource "azurerm_lb_rule" "rule" {
+  name            = local.LB_rule_name
+  loadbalancer_id = azurerm_lb.lb.id
+  protocol      = "Tcp"
+  frontend_port = 80
+  backend_port  = 80
+
+  frontend_ip_configuration_name = "frontend-ip"
+
+  backend_address_pool_ids = [
+    azurerm_lb_backend_address_pool.backend.id
+  ]
+
+  probe_id = azurerm_lb_probe.probe.id
+}
+
+# Load Balancer Public IP Output
+output "loadbalancer_public_ip" {
+  value = azurerm_public_ip.lb_ip.ip_address
 }
