@@ -11,4 +11,10 @@ locals {
   nic_name         = "demo1-demo-nic"
   os_disk_name     = "demo1-demo-os-disk"
   avset_name       = "demo1-demo-avset"
+  iis_name         = "demo1-demo-iis"
+  LB_ip_name       = "demo1-demo-lb"
+  LB_name          = "demo1-demo-lb"
+  LB_BP_name       = "demo1-demo-lb-bp"
+  LB_HP_name       = "demo1-demo-lb-hp"
+  LB_rule_name     = "demo1-demo-lb-rule"
 }
