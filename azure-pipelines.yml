@@ -41,9 +41,10 @@ stages:
       inputs:
         provider: 'azurerm'
         command: 'plan'
-
+        environmentServiceNameAzureRM: 'renu-azure-connection'
     - task: TerraformTask@5
       displayName: Terraform Apply
       inputs:
         provider: 'azurerm'
         command: 'apply'
+        environmentServiceNameAzureRM: 'renu-azure-connection'
