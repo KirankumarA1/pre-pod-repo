@@ -1,7 +1,7 @@
 
 
 trigger:
-- master
+- main
 
 pool:
   vmImage: 'windows-latest'
@@ -27,7 +27,7 @@ stages:
         backendServiceArm: 'renu-azure-connection'
         backendAzureRmOverrideSubscriptionID: '0b005ebc-8569-4c12-9d17-4774bb6f7012'
         backendAzureRmResourceGroupName: 'devops_rg'
-        backendAzureRmStorageAccountName: 'kiran121'
+        backendAzureRmStorageAccountName: 'kiranst121'
         backendAzureRmContainerName: 'renucontainer'
         backendAzureRmKey: 'terraform.tfstate'
     - task: TerraformTask@5
