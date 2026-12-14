@@ -33,7 +33,7 @@ stages:
     - task: PowerShell@2
       displayName: Check Storage DNS
       inputs:
-        targetType: inline
+        targetType: 'inline'
         script: |
           nslookup kiran121.blob.core.windows.net  
 
