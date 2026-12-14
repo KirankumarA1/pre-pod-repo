@@ -30,13 +30,6 @@ stages:
         backendAzureRmStorageAccountName: 'kiran121'
         backendAzureRmContainerName: 'renucontainer'
         backendAzureRmKey: 'terraform.tfstate'
-    - task: PowerShell@2
-      displayName: Check Storage DNS
-      inputs:
-        targetType: 'inline'
-        script: |
-          nslookup kiran121.blob.core.windows.net  
-
     - task: TerraformTask@5
       displayName: Terraform Validate
       inputs:
