@@ -4,7 +4,7 @@ trigger:
 - main
 
 pool:
-  vmImage: 'windows-latest'
+  name: kiran-agent-pool
 
 stages:
 - stage: Build
@@ -42,9 +42,41 @@ stages:
         provider: 'azurerm'
         command: 'plan'
         environmentServiceNameAzureRM: 'renu-azure-connection'
-    - task: TerraformTask@5
-      displayName: Terraform Apply
-      inputs:
-        provider: 'azurerm'
-        command: 'apply'
-        environmentServiceNameAzureRM: 'renu-azure-connection'
+
+- stage: Deploy
+  displayName: Canary Deployment
+  dependsOn: Build
+
+  jobs:
+  - deployment: Terraform_Canary
+    displayName: Terraform Canary
+    environment: 'production'
+
+    strategy:
+      canary:
+        increments: [10, 50, 90]
+
+        preDeploy:
+          steps:
+          - script: echo "Starting Canary Deployment"
+
+        deploy:
+          steps:
+          - script: echo "Canary Deployment Started"
+
+        routeTraffic:
+          steps:
+          - script: echo "Routing Canary Traffic"
+
+        postRouteTraffic:
+          steps:
+          - script: echo "Validating Canary Deployment"
+
+        on:
+          failure:
+            steps:
+            - script: echo "Canary Deployment Failed"
+
+          success:
+            steps:
+            - script: echo "Canary Deployment Successful"
