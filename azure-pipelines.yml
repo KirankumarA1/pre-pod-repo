@@ -1,9 +1,8 @@
-
 trigger:
-- master
+- main
 
 pool:
-  vmImage: 'windows-latest'
+  name: kiran-agent-pool
 
 stages:
 - stage: Build
@@ -14,53 +13,68 @@ stages:
     displayName: Terraform Build
 
     steps:
-
-    # 1. Install Terraform
     - task: TerraformInstaller@1
-      displayName: Install Terraform
       inputs:
         terraformVersion: 'latest'
+
     - task: TerraformTask@5
+      displayName: Terraform Init
       inputs:
         provider: 'azurerm'
         command: 'init'
         backendServiceArm: 'renu-azure-connection'
         backendAzureRmOverrideSubscriptionID: '0b005ebc-8569-4c12-9d17-4774bb6f7012'
-        backendAzureRmResourceGroupName: 'devops_rg1'
+        backendAzureRmResourceGroupName: 'devops_rg'
         backendAzureRmStorageAccountName: 'kiranst121'
-        backendAzureRmContainerName: 'renucontainer01'
+        backendAzureRmContainerName: 'renucontainer'
         backendAzureRmKey: 'terraform.tfstate'
     - task: TerraformTask@5
+      displayName: Terraform Validate
       inputs:
         provider: 'azurerm'
         command: 'validate'
 
     - task: TerraformTask@5
+      displayName: Terraform Plan
       inputs:
         provider: 'azurerm'
         command: 'plan'
         environmentServiceNameAzureRM: 'renu-azure-connection'
-        environmentAzureRmOverrideSubscriptionID: '0b005ebc-8569-4c12-9d17-4774bb6f7012'
-    - task: TerraformTask@5
-      inputs:
-        provider: 'azurerm'
-        command: 'apply'
-        environmentServiceNameAzureRM: 'renu-azure-connection'
-        environmentAzureRmOverrideSubscriptionID: '0b005ebc-8569-4c12-9d17-4774bb6f7012'
-    
-    # 5. Copy Terraform Files
-    - task: CopyFiles@2
-      displayName: Copy Terraform Files
-      inputs:
-        SourceFolder: '$(System.DefaultWorkingDirectory)/terraform'
-        Contents: |
-          **/*
-        TargetFolder: '$(Build.ArtifactStagingDirectory)'
 
-    # 6. Publish Build Artifacts
-    - task: PublishBuildArtifacts@1
-      displayName: Publish Terraform Artifact
-      inputs:
-        PathtoPublish: '$(Build.ArtifactStagingDirectory)'
-        ArtifactName: 'terraform-drop'
-        publishLocation: 'Container'
+- stage: Deploy
+  displayName: Canary Deployment
+  dependsOn: Build
+
+  jobs:
+  - deployment: Terraform_Canary
+    displayName: Terraform Canary
+    environment: 'production'
+
+    strategy:
+      canary:
+        increments: [1, 2, 4]
+
+        preDeploy:
+          steps:
+          - script: echo "Starting Canary Deployment"
+
+        deploy:
+          steps:
+          - script: echo "Canary Deployment Started"
+
+        routeTraffic:
+          steps:
+          - script: echo "Routing Canary Traffic"
+
+        postRouteTraffic:
+          steps:
+          - script: echo "Validating Canary Deployment"
+
+        on:
+          failure:
+            steps:
+            - script: echo "Canary Deployment Failed"
+
+          success:
+            steps:
+            - script: echo "Canary Deployment Successful"

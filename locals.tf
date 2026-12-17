@@ -17,4 +17,10 @@ locals {
   LB_BP_name       = "demo1-demo-lb-bp"
   LB_HP_name       = "demo1-demo-lb-hp"
   LB_rule_name     = "demo1-demo-lb-rule"
-}
+  st_name          = "demo1demost"
+  storage_account_tier = "Standard"
+  storage_account_replication_type = "LRS"
+  storage_account_kind = "StorageV2"
+  st_cont_name    = "demo1demostcont"
+  }
+

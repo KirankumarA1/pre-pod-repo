@@ -1,4 +1,3 @@
-
 # Resource Group
 resource "azurerm_resource_group" "rg" {
   name     = local.rg_name
@@ -265,4 +264,62 @@ resource "azurerm_lb_rule" "rule" {
 # Load Balancer Public IP Output
 output "loadbalancer_public_ip" {
   value = azurerm_public_ip.lb_ip.ip_address
+}
+resource "azurerm_storage_account" "storage" {
+  name                     = local.st_name
+  resource_group_name      = azurerm_resource_group.rg.name
+  location                 = azurerm_resource_group.rg.location
+  account_tier             = local.storage_account_tier
+  account_replication_type = local.storage_account_replication_type
+  account_kind             = local.storage_account_kind
+
+  min_tls_version                 = "TLS1_2"
+  allow_nested_items_to_be_public = false
+  public_network_access_enabled = true
+}
+# storage container
+resource "azurerm_storage_container" "container" {
+  name                  = local.st_cont_name
+  storage_account_id    = azurerm_storage_account.storage.id
+  container_access_type = "blob" 
+}
+data "azurerm_storage_account" "storage_details" {
+  name                = azurerm_storage_account.storage.name
+  resource_group_name = azurerm_resource_group.rg.name
+}
+
+data "azurerm_storage_account_sas" "storage_sas" {
+  connection_string = data.azurerm_storage_account.storage_details.primary_connection_string
+
+  https_only    = true
+  signed_version = "2022-11-02"
+
+  start  = "2026-12-14T00:00:00Z"
+  expiry = "2026-12-15T00:00:00Z"
+
+  services {
+    blob  = true
+    file  = false
+    queue = false
+    table = false
+  }
+
+  resource_types {
+    service   = false
+    container = true
+    object    = true
+  }
+
+ permissions {
+  read    = true
+  write   = true
+  delete  = false
+  list    = true
+  add     = false
+  create  = true
+  update  = false
+  process = false
+  tag     = false
+  filter  = false
+}
 }

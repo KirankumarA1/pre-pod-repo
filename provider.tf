@@ -6,7 +6,6 @@ terraform {
     }
   }
 }
-
 provider "azurerm" {
   features {}
 }
@@ -16,8 +15,5 @@ terraform {
     storage_account_name = "kiranst121"
     container_name       = "renucontainer"
     key                  = "terraform.tfstate"
-
-    use_cli          = true
-    use_azuread_auth = true
-  }
+}
 }

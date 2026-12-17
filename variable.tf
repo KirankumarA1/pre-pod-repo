@@ -9,13 +9,11 @@ variable "subnet_address" {
   default = "10.0.1.0/24"
 }
 variable "vm_size" {
-  description = "Windows VM size"
-  default     = "Standard_D2s_v5"
+  default = "vm_size"
 }
 variable "admin_name" {
   default = "adminuser"
 }
 variable "admin_password" {
-  description = "Windows VM administrator password"
- default = "Koratagere*123"
+  default = "Koratagere*123"
 }
