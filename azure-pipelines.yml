@@ -1,5 +1,3 @@
-
-
 trigger:
 - main
 
@@ -54,7 +52,7 @@ stages:
 
     strategy:
       canary:
-        increments: [10, 50, 90]
+        increments: [1, 2, 4]
 
         preDeploy:
           steps:
